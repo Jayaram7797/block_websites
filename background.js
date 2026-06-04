@@ -1,0 +1,502 @@
+// background.js
+
+const DEFAULT_BLOCKED_SITES = [
+    "netflix.com",
+    "jiohotstar.com",
+    "jiocinema.com",
+    "hotstar.com",
+    "primevideo.com",
+    "youtube.com/shorts",
+    "instagram.com",
+    "facebook.com",
+    "twitter.com",
+    "x.com",
+    "tiktok.com",
+];
+
+// Permanent hardcoded blocklist for adult content websites.
+// These entries are enforced in code even if users edit custom settings.
+const HARD_BLOCKED_ADULT_SITES = [
+    "pornhub.com",
+    "xvideos.com",
+    "xnxx.com",
+    "xhamster.com",
+    "redtube.com",
+    "youporn.com",
+    "tube8.com",
+    "youporn.com",
+    "spankbang.com",
+    "beeg.com",
+    "hqporner.com",
+    "tnaflix.com",
+    "sunporno.com",
+    "drtuber.com",
+    "porn.com",
+    "brazzers.com",
+    "bangbros.com",
+    "mofos.com",
+    "realitykings.com",
+    "naughtyamerica.com",
+    "digitalplayground.com",
+    "twistys.com",
+    "babes.com",
+    "teamskeet.com",
+    "fakehub.com",
+    "vixen.com",
+    "blacked.com",
+    "tushy.com",
+    "deeper.com",
+    "letsdoeit.com",
+    "hclips.com",
+    "txxx.com",
+    "thumbzilla.com",
+    "eporner.com",
+    "porntube.com",
+    "pornhd.com",
+    "slutload.com",
+    "ashemaletube.com",
+    "befuck.com",
+    "keezmovies.com",
+    "pornoxo.com",
+    "porn300.com",
+    "fux.com",
+    "upornia.com",
+    "porndoe.com",
+    "maturetube.com",
+    "alphaporno.com",
+    "yespornplease.com",
+    "thisvid.com",
+    "pornerbros.com",
+    "sxyprn.com",
+    "xnalgas.com",
+    "xozilla.com",
+    "porndig.com",
+    "tokyomotion.net",
+    "javhd.com",
+    "javmost.com",
+    "javseen.tv",
+    "thisav.com",
+    "avgle.com",
+    "85tube.com",
+    "jable.tv",
+    "missav.com",
+    "njav.tv",
+    "jav.guru",
+    "myfreecams.com",
+    "chaturbate.com",
+    "camsoda.com",
+    "cam4.com",
+    "bongacams.com",
+    "stripchat.com",
+    "livejasmin.com",
+    "flirt4free.com",
+    "streamate.com",
+    "adultfriendfinder.com",
+    "onlyfans.com",
+    "fansly.com",
+    "manyvids.com",
+    "justfor.fans",
+    "modelhub.com",
+    "clips4sale.com",
+    "iwantclips.com",
+    "adulttime.com",
+    "faphouse.com",
+    "fapello.com",
+    "fapdu.com",
+    "fapnado.xxx",
+    "fapopedia.net",
+    "fapster.xxx",
+    "sex.com",
+    "xnxxvideos.net",
+    "youjizz.com",
+    "nuvid.com",
+    "porngo.com",
+    "porzo.com",
+    "porntrex.com",
+    "pornone.com",
+    "hellporno.com",
+    "madthumbs.com",
+    "bravoporn.com",
+    "pornrabbit.com",
+    "pornhat.com",
+    "porntry.com",
+    "yesporn.com",
+    "xmegadrive.com",
+    "cumlouder.com",
+    "gotporn.com",
+    "pornid.xxx",
+    "pornhits.com",
+    "pornburst.xxx",
+    "shemaletubevideos.com",
+    "xhamster.desi",
+    "xhamster2.com",
+    "xhamster19.com",
+    "xhamsterlive.com",
+    "xhamster3.com",
+    "xhamster18.desi",
+    "hentaifox.com",
+    "hentaihaven.xxx",
+    "hentaila.com",
+    "hanime.tv",
+    "hentai2read.com",
+    "hentaiclick.com",
+    "multporn.net",
+    "rule34.xxx",
+    "gelbooru.com",
+    "safebooru.org",
+    "danbooru.donmai.us",
+    "e621.net",
+    "e926.net",
+    "nhentai.net",
+    "doujins.com",
+    "imhentai.xxx",
+    "hentaiasmr.moe",
+    "motherless.com",
+    "efukt.com",
+    "heavy-r.com",
+    "tubegalore.com",
+    "escortbabylon.net",
+    "private.com",
+    "youx.xxx",
+    "pornmd.com",
+    "xfreehd.com",
+    "xmoviesforyou.com",
+    "watchmygf.to",
+    "upskirt.tv",
+    "voyeurhit.com",
+    "anon-v.com",
+    "camwhores.tv",
+    "cambro.tv",
+    "voyeurweb.com",
+    "fuskator.com",
+    "xpee.com",
+    "porndiscounts.com",
+    "freeones.com",
+    "iafd.com",
+    "adultdvdempire.com",
+    "aebn.com",
+    "evilangel.com",
+    "metart.com",
+    "metartx.com",
+    "sexart.com",
+    "eroticbeauty.com",
+    "nubiles.net",
+    "nubilefilms.tv",
+    "bang.com",
+    "playboyplus.com",
+    "hustler.com",
+    "penthousegold.com",
+    "scoreland.com",
+    "femjoy.com",
+    "x-art.com",
+    "badoinkvr.com",
+    "wankzvr.com",
+    "vrporn.com",
+    "adultempire.com",
+    "sexvid.xxx",
+    "sexu.com",
+    "pornflip.com",
+    "porn7.xxx",
+    "pornxp.net",
+    "pornsocket.com",
+    "pornbox.com",
+    "pornpics.com",
+    "sexstories.com",
+    "literotica.com",
+    "storiesonline.net",
+    "asstr.org",
+    "lushstories.com",
+    "nifty.org",
+    "sekshikaye.org",
+    "desisexmasala.com",
+    "xossip.com",
+    "fuxx.co",
+    "hdporn92.com",
+    "hotmovs.com",
+    "analdin.com",
+    "milffox.com",
+    "perfectgirls.xxx",
+    "daftsex.com",
+    "fullporner.com",
+    "hdzog.com",
+    "wankoz.com",
+    "4tube.com",
+    "18tube.sex",
+    "91porn.com",
+    "91porny.com",
+    "vjav.com",
+    "tranny.one",
+    "ladyboygold.com",
+    "shemale6.com",
+    "shemalestube.com",
+    "tsplayground.com",
+    "newhalfporn.com",
+    "futanari.xxx",
+    "gayporno.fm",
+    "gaymaletube.com",
+    "gaytube.com",
+    "gays-cruising.com",
+    "boyfriendtv.com",
+    "gayforit.eu",
+    "men.com",
+    "biqle.ru",
+    "boy18tube.com",
+    "xvideos2.com",
+    "xvideos-cdn.com",
+    "xvideos.es",
+    "pornhubpremium.com",
+    "pornhub.org",
+    "pornhubdeutsch.net",
+    "pornhubselect.com",
+    "xnxx.health",
+    "xnxx2.pro",
+    "xnxx.gold",
+    "xvideos-red.com",
+    "xvideo-jp.com",
+    "xvideo.cam",
+    "xvxx.video",
+    "fuq.com",
+    "ok.xxx",
+    "xxx.com",
+    "xxxvideos.com",
+    "xxxbunker.com",
+    "xxxbp.tv",
+    "xxnx.com",
+    "xxvids.net",
+    "pinkworld.com",
+    "sextvx.com",
+    "sexseeimage.com",
+    "sexuploader.com",
+    "bestpornsites.net",
+    "pornwire.com",
+    "pornscum.com",
+    "pornheed.com",
+    "pornmaki.com",
+    "pornjam.com",
+    "pornogramxxx.com",
+    "pornsites.xxx",
+    "hornbunny.com",
+    "hornytube.xxx",
+    "hornywhores.net",
+    "freesex.xxx",
+    "freexcafe.com",
+    "freeporn.com",
+    "freudbox.com",
+    "freepornvideo.sex",
+    "watchporn.to",
+    "sexuploade.com",
+    "adultdvdtalk.com",
+    "sislovesme.com",
+    "familyhookups.com",
+    "nurumassage.com",
+    "blowpass.com",
+    "teenmegaworld.net",
+    "brazzersnetwork.com",
+    "pornpros.com",
+    "dogfartnetwork.com",
+    "milehighmedia.com",
+    "kink.com",
+    "clipsage.com",
+    "boundhub.com",
+    "fetlife.com",
+    "femdomempire.com",
+    "whippedass.com",
+    "xtube.com",
+    "yobt.tv",
+    "xgroovy.com",
+    "viptube.com",
+    "hqporn.xxx",
+    "babestube.com",
+    "m.redtube.com",
+    "m.pornhub.com",
+    "m.xhamster.com",
+    "m.xvideos.com",
+    "m.xnxx.com",
+];
+
+// Additional URL pattern checks to catch unknown/new adult-content domains.
+const ADULT_KEYWORD_PATTERNS = [
+    /(^|[^a-z])(porn|porno|pornography)([^a-z]|$)/,
+    /(^|[^a-z])(xxx|sexcam|camgirl|webcamsex)([^a-z]|$)/,
+    /(^|[^a-z])(hentai|rule34|nsfw)([^a-z]|$)/,
+    /(^|[^a-z])(adultfriend|escort|nude|naked|milf)([^a-z]|$)/,
+    /(^|[^a-z])(blowjob|handjob|anal|cumshot|fap)([^a-z]|$)/,
+    /(^|[^a-z])(redtube|xvideos|xnxx|xhamster|youporn)([^a-z]|$)/,
+    /(^|[^a-z])(chaturbate|camsoda|stripchat|livejasmin|cam4)([^a-z]|$)/,
+];
+
+const DEFAULT_QUOTES = [
+    "Time waste is life waste.",
+    "Start the day with Love; spend the day with Love; fill the day with Love; end the day with Love. This is the way to God.",
+    "The mind is like a wild elephant. It must be controlled by the goad of intellect.",
+    "Hands that serve are holier than lips that pray.",
+    "Life is a challenge, meet it! Life is a dream, realize it! Life is a game, play it! Life is Love, enjoy it!",
+    "Before you speak, ask yourself: Is it kind? Is it necessary? Is it true? Does it improve on the silence?",
+    "You must be a lotus, which unfolds its petals when the sun rises in the sky, unaffected by the mud in which it grows.",
+    "The main cause of human suffering is the mind. When it is focused on worldly desires, it causes bondage; when it is turned towards the Divine, it leads to liberation.",
+    "Focus your mind on your duty. Work is worship, duty is God.",
+    "Do not get discouraged when obstacles arise. They are there to test your resolve and strengthen your mind.",
+    "Control your senses, control your mind, and you will find the peace that surpasses all understanding.",
+    "Character is the most precious gift of life.",
+    "Love all, Serve all. Help ever, Hurt never.",
+    "See no evil, hear no evil, speak no evil, do no evil.",
+];
+
+const DEFAULT_LEARNING_LINKS = [
+    { name: "Wikipedia", url: "https://wikipedia.org" },
+    { name: "Coursera", url: "https://www.coursera.org" },
+    { name: "Khan Academy", url: "https://www.khanacademy.org" },
+    { name: "edX", url: "https://www.edx.org" },
+    { name: "MDN Web Docs", url: "https://developer.mozilla.org" },
+];
+
+// Initialize on install
+chrome.runtime.onInstalled.addListener(async () => {
+    const data = await chrome.storage.local.get([
+        "blockedSites",
+        "quotes",
+        "learningLinks",
+        "focusModeEnabled",
+        "blockedCountToday",
+        "blockedCountTotal",
+        "lastResetDate",
+    ]);
+
+    const updates = {};
+    if (!data.blockedSites) updates.blockedSites = DEFAULT_BLOCKED_SITES;
+    if (!data.quotes) updates.quotes = DEFAULT_QUOTES;
+    if (!data.learningLinks) updates.learningLinks = DEFAULT_LEARNING_LINKS;
+    if (data.focusModeEnabled === undefined) updates.focusModeEnabled = true;
+    if (data.blockedCountToday === undefined) updates.blockedCountToday = 0;
+    if (data.blockedCountTotal === undefined) updates.blockedCountTotal = 0;
+    if (!data.lastResetDate) updates.lastResetDate = getTodayString();
+
+    if (Object.keys(updates).length > 0) {
+        await chrome.storage.local.set(updates);
+        console.log("Sai Focus: Extension initialized with defaults.", updates);
+    }
+});
+
+// Helper to get local date string YYYY-MM-DD
+function getTodayString() {
+    const d = new Date();
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+}
+
+function normalizeSiteEntry(site) {
+    if (!site) return "";
+    let value = site.trim().toLowerCase();
+    if (!value) return "";
+
+    if (value.includes("://")) {
+        try {
+            const parsed = new URL(value);
+            value = (parsed.hostname + parsed.pathname).toLowerCase();
+        } catch (e) {
+            // If malformed URL, continue with raw value.
+        }
+    }
+
+    if (value.startsWith("www.")) value = value.slice(4);
+    if (value.endsWith("/")) value = value.slice(0, -1);
+    return value;
+}
+
+function matchesSiteList(hostname, pathname, sites) {
+    const fullPath = (hostname + pathname).toLowerCase();
+    return sites.some((site) => {
+        const cleanSite = normalizeSiteEntry(site);
+        if (!cleanSite) return false;
+
+        if (cleanSite.includes("/")) {
+            return fullPath === cleanSite || fullPath.includes(cleanSite);
+        }
+
+        return hostname === cleanSite || hostname.endsWith("." + cleanSite);
+    });
+}
+
+function matchesAdultKeywords(hostname, pathname, search) {
+    const content = `${hostname}${pathname}${search}`.toLowerCase();
+    return ADULT_KEYWORD_PATTERNS.some((pattern) => pattern.test(content));
+}
+
+// Check and reset daily stats if the day has changed
+async function checkDailyReset() {
+    const today = getTodayString();
+    const data = await chrome.storage.local.get("lastResetDate");
+
+    if (data.lastResetDate !== today) {
+        await chrome.storage.local.set({
+            blockedCountToday: 0,
+            lastResetDate: today,
+        });
+        console.log("Sai Focus: Daily statistics reset.");
+    }
+}
+
+// Main navigation listener to block sites
+chrome.webNavigation.onCommitted.addListener(async (details) => {
+    // Only handle main frame navigation
+    if (details.frameId !== 0) return;
+
+    // Skip non-http/https websites (like chrome:// or file://)
+    if (!details.url.startsWith("http://") && !details.url.startsWith("https://")) return;
+
+    const { focusModeEnabled = true, blockedSites = [] } = await chrome.storage.local.get([
+        "focusModeEnabled",
+        "blockedSites",
+    ]);
+
+    if (!focusModeEnabled) return;
+
+    const urlStr = details.url.toLowerCase();
+
+    // Skip extension pages to prevent redirection loops
+    if (urlStr.startsWith("chrome-extension://") || urlStr.startsWith("edge-extension://")) {
+        return;
+    }
+
+    let url;
+    try {
+        url = new URL(details.url);
+    } catch (e) {
+        console.error("Invalid URL in navigation intercept:", details.url);
+        return;
+    }
+
+    const hostname = url.hostname.toLowerCase();
+    const pathname = url.pathname.toLowerCase();
+    const search = url.search.toLowerCase();
+
+    const effectiveUserSites = [...new Set([...DEFAULT_BLOCKED_SITES, ...blockedSites])];
+
+    const isBlocked =
+        matchesSiteList(hostname, pathname, effectiveUserSites) ||
+        matchesSiteList(hostname, pathname, HARD_BLOCKED_ADULT_SITES) ||
+        matchesAdultKeywords(hostname, pathname, search);
+
+    if (isBlocked) {
+        console.log(`Sai Focus: Blocked navigation to ${details.url}`);
+
+        // Check and reset daily counts if date shifted
+        await checkDailyReset();
+
+        // Increment statistics
+        const stats = await chrome.storage.local.get(["blockedCountToday", "blockedCountTotal"]);
+        const todayCount = (stats.blockedCountToday || 0) + 1;
+        const totalCount = (stats.blockedCountTotal || 0) + 1;
+
+        await chrome.storage.local.set({
+            blockedCountToday: todayCount,
+            blockedCountTotal: totalCount,
+        });
+
+        // Redirect to the beautiful focus page
+        const focusUrl = chrome.runtime.getURL(`focus.html?blockedUrl=${encodeURIComponent(details.url)}`);
+        await chrome.tabs.update(details.tabId, { url: focusUrl });
+    }
+});

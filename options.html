@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Sai Focus - Options Dashboard</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;500;600;700&display=swap"
+            rel="stylesheet"
+        />
+        <link rel="stylesheet" href="options.css" />
+    </head>
+    <body>
+        <div class="overlay"></div>
+
+        <div class="container">
+            <!-- Sidebar Navigation -->
+            <aside class="sidebar glass">
+                <div class="sidebar-logo">
+                    <span class="symbol">ॐ</span>
+                    <div class="logo-text">
+                        <h2>Sai Focus</h2>
+                        <span>Settings</span>
+                    </div>
+                </div>
+                <nav class="nav-menu">
+                    <button class="nav-item active" data-tab="blocklist">
+                        <svg
+                            viewBox="0 0 24 24"
+                            width="18"
+                            height="18"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            fill="none"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        >
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                        </svg>
+                        Blocklist Manager
+                    </button>
+                    <button class="nav-item" data-tab="quotes">
+                        <svg
+                            viewBox="0 0 24 24"
+                            width="18"
+                            height="18"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            fill="none"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        >
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                        </svg>
+                        Spiritual Quotes
+                    </button>
+                    <button class="nav-item" data-tab="links">
+                        <svg
+                            viewBox="0 0 24 24"
+                            width="18"
+                            height="18"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            fill="none"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        >
+                            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                        </svg>
+                        Focus Quick-Links
+                    </button>
+                    <button class="nav-item" data-tab="insights">
+                        <svg
+                            viewBox="0 0 24 24"
+                            width="18"
+                            height="18"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            fill="none"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        >
+                            <line x1="18" y1="20" x2="18" y2="10" />
+                            <line x1="12" y1="20" x2="12" y2="4" />
+                            <line x1="6" y1="20" x2="6" y2="14" />
+                        </svg>
+                        Focus Insights
+                    </button>
+                </nav>
+                <div class="sidebar-footer">
+                    <a href="focus.html" class="btn primary-btn btn-sm">Go to Focus Board</a>
+                </div>
+            </aside>
+
+            <!-- Main Content Area -->
+            <main class="main-content">
+                <!-- Tab: Blocklist Manager -->
+                <section id="tab-blocklist" class="tab-pane active">
+                    <div class="pane-header">
+                        <h1>Blocklist Manager</h1>
+                        <p>
+                            Add URLs or domains you want to avoid to maintain focus on your commitments. Adult-content
+                            protection is permanently enforced in the extension background logic.
+                        </p>
+                    </div>
+
+                    <div class="glass pane-card">
+                        <h3>Add Custom Distraction</h3>
+                        <div class="form-row">
+                            <input
+                                type="text"
+                                id="new-site-input"
+                                placeholder="e.g. netflix.com, youtube.com/shorts, facebook.com"
+                            />
+                            <button id="add-site-btn" class="btn primary-btn">Add to Blocklist</button>
+                        </div>
+                        <p class="input-tip">
+                            You can add raw hostnames (e.g. <code>netflix.com</code>) to block the entire domain, or
+                            specific paths (e.g. <code>youtube.com/shorts</code>) to block just that section.
+                        </p>
+                    </div>
+
+                    <div class="glass pane-card">
+                        <h3>Currently Blocked Websites</h3>
+                        <div class="search-bar">
+                            <input type="text" id="search-sites" placeholder="Search blocked sites..." />
+                        </div>
+                        <ul id="blocked-sites-list" class="item-list">
+                            <!-- Dynamically populated -->
+                        </ul>
+                    </div>
+                </section>
+
+                <!-- Tab: Spiritual Quotes -->
+                <section id="tab-quotes" class="tab-pane">
+                    <div class="pane-header">
+                        <h1>Spiritual Quotes</h1>
+                        <p>
+                            Customize the quotes from Sathya Sai Baba that inspire you when you attempt to access
+                            blocked sites.
+                        </p>
+                    </div>
+
+                    <div class="glass pane-card">
+                        <h3>Add Custom Quote</h3>
+                        <div class="form-row vertical">
+                            <textarea
+                                id="new-quote-input"
+                                placeholder="Type an inspiring quote that helps you center your mind..."
+                            ></textarea>
+                            <button id="add-quote-btn" class="btn primary-btn">Add Custom Quote</button>
+                        </div>
+                    </div>
+
+                    <div class="glass pane-card">
+                        <h3>Active Quotes Library</h3>
+                        <ul id="quotes-list" class="item-list scrollable">
+                            <!-- Dynamically populated -->
+                        </ul>
+                        <button id="reset-quotes-btn" class="btn text-btn">Reset to Default Quotes</button>
+                    </div>
+                </section>
+
+                <!-- Tab: Focus Quick-Links -->
+                <section id="tab-links" class="tab-pane">
+                    <div class="pane-header">
+                        <h1>Focus Quick-Links</h1>
+                        <p>
+                            Configure the useful study, learning, or work websites that appear in the footer of your
+                            Focus Board.
+                        </p>
+                    </div>
+
+                    <div class="glass pane-card">
+                        <h3>Add Learning Portal</h3>
+                        <div class="form-row double">
+                            <input type="text" id="new-link-name" placeholder="Website Name (e.g. Wikipedia)" />
+                            <input type="text" id="new-link-url" placeholder="URL (e.g. https://wikipedia.org)" />
+                            <button id="add-link-btn" class="btn primary-btn">Add Link</button>
+                        </div>
+                    </div>
+
+                    <div class="glass pane-card">
+                        <h3>Active Focus Links</h3>
+                        <ul id="links-list" class="item-list">
+                            <!-- Dynamically populated -->
+                        </ul>
+                        <button id="reset-links-btn" class="btn text-btn">Reset to Default Links</button>
+                    </div>
+                </section>
+
+                <!-- Tab: Focus Insights -->
+                <section id="tab-insights" class="tab-pane">
+                    <div class="pane-header">
+                        <h1>Focus Insights</h1>
+                        <p>Reflect on your achievements, commitments, and metrics to track your focus progress.</p>
+                    </div>
+
+                    <div class="insights-grid">
+                        <div class="glass insight-card">
+                            <span class="insight-value" id="insight-today">0</span>
+                            <span class="insight-label">Distractions Prevented Today</span>
+                        </div>
+                        <div class="glass insight-card">
+                            <span class="insight-value" id="insight-total">0</span>
+                            <span class="insight-label">Total Distractions Blocked</span>
+                        </div>
+                    </div>
+
+                    <div class="glass pane-card">
+                        <h3>Commitment Reflection History</h3>
+                        <p class="card-description">A log of your recent commitments to stay focused.</p>
+                        <ul id="commitment-history" class="reflection-history-list">
+                            <!-- Dynamically populated -->
+                        </ul>
+                    </div>
+
+                    <div class="glass pane-card danger-zone">
+                        <h3>Danger Zone</h3>
+                        <p>Reset statistics back to zero. This action cannot be undone.</p>
+                        <button id="reset-stats-btn" class="btn warning-btn">Reset Blocker Statistics</button>
+                    </div>
+                </section>
+            </main>
+        </div>
+
+        <script src="options.js"></script>
+    </body>
+</html>

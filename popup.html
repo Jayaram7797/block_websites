@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sai Focus Popup</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="popup-container">
+    <!-- Header -->
+    <header class="popup-header">
+      <div class="logo">
+        <span class="symbol">ॐ</span>
+        <span class="title">Sai Focus</span>
+      </div>
+      <button id="options-btn" class="icon-btn" title="Open Settings">
+        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </header>
+
+    <!-- Incognito Warning Box -->
+    <div id="incognito-warning" class="incognito-alert hidden">
+      <div class="alert-icon">⚠️</div>
+      <div class="alert-content">
+        <p class="alert-title">Incognito Protection Inactive</p>
+        <p class="alert-desc">To block Netflix and other sites in incognito, please allow access.</p>
+        <button id="enable-incognito-btn" class="btn warning-btn">Enable in Settings</button>
+      </div>
+    </div>
+
+    <!-- Toggle Card -->
+    <div class="toggle-card">
+      <div class="toggle-info">
+        <span class="status-label">Focus Blocker</span>
+        <span id="focus-status" class="status-value active">Active</span>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="focus-toggle" checked>
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <!-- Stats Section -->
+    <div class="stats-container">
+      <div class="stat-box">
+        <span id="stat-today" class="stat-num">0</span>
+        <span class="stat-label">Blocked Today</span>
+      </div>
+      <div class="stat-box">
+        <span id="stat-total" class="stat-num">0</span>
+        <span class="stat-label">Total Blocked</span>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="action-buttons">
+      <button id="open-focus-btn" class="btn primary-btn">Open Focus Board</button>
+    </div>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

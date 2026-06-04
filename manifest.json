@@ -1,0 +1,34 @@
+{
+  "manifest_version": 3,
+  "name": "Sai Focus - Productivity Blocker",
+  "version": "1.0.0",
+  "description": "Stay focused on work and learning. Avoid distracting websites and remind yourself of your commitment to Sathya Sai Baba.",
+  "permissions": [
+    "webNavigation",
+    "storage"
+  ],
+  "incognito": "split",
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "options_page": "options.html",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": ["focus.html"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}
