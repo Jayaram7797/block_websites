@@ -5,7 +5,9 @@
   "description": "Stay focused on work and learning. Avoid distracting websites and remind yourself of your commitment to Sathya Sai Baba.",
   "permissions": [
     "webNavigation",
-    "storage"
+    "storage",
+    "tabs",
+    "alarms"
   ],
   "incognito": "split",
   "background": {

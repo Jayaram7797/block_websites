@@ -63,6 +63,20 @@
                                     Pause Mantram
                                 </button>
                             </div>
+                            <div class="audio-volume">
+                                <label for="audio-volume-slider" class="audio-volume-icon">🔉</label>
+                                <input
+                                    type="range"
+                                    id="audio-volume-slider"
+                                    class="volume-slider"
+                                    min="0"
+                                    max="100"
+                                    step="1"
+                                    value="5"
+                                    aria-label="Mantram volume"
+                                />
+                                <span id="audio-volume-value" class="audio-volume-value">5%</span>
+                            </div>
                             <div id="audio-status" class="audio-status-msg"></div>
                         </div>
                     </div>

@@ -314,6 +314,22 @@ const HARD_BLOCKED_ADULT_SITES = [
     "m.xnxx.com",
 ];
 
+// Along with the above sites Block certain websites during work time, sleep time, or when focus mode is enabled.
+// for example news.google.com during 10:00AM to 7:00PM local time, Youtube during 10:00PM to 6:00AM local time
+// these are not harmful websites but can be a source of distraction. Users can customize this list in the extension settings, but these defaults are provided to help users get started with blocking common distractions.
+const TIME_BASED_BLOCKS = [
+    {
+        site: "news.google.com",
+        blockStart: "10:00", // 10:00 AM
+        blockEnd: "19:00", // 7:00 PM
+    },
+    {
+        site: "youtube.com",
+        blockStart: "22:00", // 10:00 PM
+        blockEnd: "06:00", // 6:00 AM
+    },
+];
+
 // Additional URL pattern checks to catch unknown/new adult-content domains.
 const ADULT_KEYWORD_PATTERNS = [
     /(^|[^a-z])(porn|porno|pornography)([^a-z]|$)/,
@@ -424,6 +440,32 @@ function matchesAdultKeywords(hostname, pathname, search) {
     return ADULT_KEYWORD_PATTERNS.some((pattern) => pattern.test(content));
 }
 
+function isWithinTimeBlock(hostname, pathname, search) {
+    const now = new Date();
+    const currentTime = now.getHours() + now.getMinutes() / 60;
+
+    return TIME_BASED_BLOCKS.some(({ site, blockStart, blockEnd }) => {
+        const cleanSite = normalizeSiteEntry(site);
+        if (!cleanSite) return false;
+
+        const matchesSite =
+            hostname === cleanSite || hostname.endsWith("." + cleanSite) || (hostname + pathname).includes(cleanSite);
+
+        if (!matchesSite) return false;
+
+        const [startHour, startMinute] = blockStart.split(":").map(Number);
+        const [endHour, endMinute] = blockEnd.split(":").map(Number);
+        const startTime = startHour + startMinute / 60;
+        const endTime = endHour + endMinute / 60;
+
+        if (startTime < endTime) {
+            return currentTime >= startTime && currentTime < endTime;
+        } else {
+            return currentTime >= startTime || currentTime < endTime;
+        }
+    });
+}
+
 // Check and reset daily stats if the day has changed
 async function checkDailyReset() {
     const today = getTodayString();
@@ -438,34 +480,20 @@ async function checkDailyReset() {
     }
 }
 
-// Main navigation listener to block sites
-chrome.webNavigation.onCommitted.addListener(async (details) => {
-    // Only handle main frame navigation
-    if (details.frameId !== 0) return;
+// Decide whether a given URL should be blocked right now.
+// Returns true if the URL matches any block rule (user list, adult content, or time block).
+function shouldBlockUrl(urlStr, blockedSites) {
+    const lower = urlStr.toLowerCase();
 
-    // Skip non-http/https websites (like chrome:// or file://)
-    if (!details.url.startsWith("http://") && !details.url.startsWith("https://")) return;
-
-    const { focusModeEnabled = true, blockedSites = [] } = await chrome.storage.local.get([
-        "focusModeEnabled",
-        "blockedSites",
-    ]);
-
-    if (!focusModeEnabled) return;
-
-    const urlStr = details.url.toLowerCase();
-
-    // Skip extension pages to prevent redirection loops
-    if (urlStr.startsWith("chrome-extension://") || urlStr.startsWith("edge-extension://")) {
-        return;
-    }
+    // Only http/https can be blocked; skip extension/internal pages to avoid redirect loops.
+    if (!lower.startsWith("http://") && !lower.startsWith("https://")) return false;
+    if (lower.startsWith("chrome-extension://") || lower.startsWith("edge-extension://")) return false;
 
     let url;
     try {
-        url = new URL(details.url);
+        url = new URL(urlStr);
     } catch (e) {
-        console.error("Invalid URL in navigation intercept:", details.url);
-        return;
+        return false;
     }
 
     const hostname = url.hostname.toLowerCase();
@@ -474,29 +502,84 @@ chrome.webNavigation.onCommitted.addListener(async (details) => {
 
     const effectiveUserSites = [...new Set([...DEFAULT_BLOCKED_SITES, ...blockedSites])];
 
-    const isBlocked =
+    return (
         matchesSiteList(hostname, pathname, effectiveUserSites) ||
         matchesSiteList(hostname, pathname, HARD_BLOCKED_ADULT_SITES) ||
-        matchesAdultKeywords(hostname, pathname, search);
+        matchesAdultKeywords(hostname, pathname, search) ||
+        isWithinTimeBlock(hostname, pathname, search)
+    );
+}
 
-    if (isBlocked) {
-        console.log(`Sai Focus: Blocked navigation to ${details.url}`);
+// Increment block statistics and redirect a tab to the focus page.
+async function redirectTabToFocus(tabId, blockedUrl) {
+    console.log(`Sai Focus: Blocked navigation to ${blockedUrl}`);
 
-        // Check and reset daily counts if date shifted
-        await checkDailyReset();
+    // Check and reset daily counts if date shifted
+    await checkDailyReset();
 
-        // Increment statistics
-        const stats = await chrome.storage.local.get(["blockedCountToday", "blockedCountTotal"]);
-        const todayCount = (stats.blockedCountToday || 0) + 1;
-        const totalCount = (stats.blockedCountTotal || 0) + 1;
+    // Increment statistics
+    const stats = await chrome.storage.local.get(["blockedCountToday", "blockedCountTotal"]);
+    const todayCount = (stats.blockedCountToday || 0) + 1;
+    const totalCount = (stats.blockedCountTotal || 0) + 1;
 
-        await chrome.storage.local.set({
-            blockedCountToday: todayCount,
-            blockedCountTotal: totalCount,
-        });
+    await chrome.storage.local.set({
+        blockedCountToday: todayCount,
+        blockedCountTotal: totalCount,
+    });
 
-        // Redirect to the beautiful focus page
-        const focusUrl = chrome.runtime.getURL(`focus.html?blockedUrl=${encodeURIComponent(details.url)}`);
-        await chrome.tabs.update(details.tabId, { url: focusUrl });
+    // Redirect to the beautiful focus page
+    const focusUrl = chrome.runtime.getURL(`focus.html?blockedUrl=${encodeURIComponent(blockedUrl)}`);
+    await chrome.tabs.update(tabId, { url: focusUrl });
+}
+
+// Main navigation listener to block sites
+chrome.webNavigation.onCommitted.addListener(async (details) => {
+    // Only handle main frame navigation
+    if (details.frameId !== 0) return;
+
+    const { focusModeEnabled = true, blockedSites = [] } = await chrome.storage.local.get([
+        "focusModeEnabled",
+        "blockedSites",
+    ]);
+
+    if (!focusModeEnabled) return;
+
+    if (shouldBlockUrl(details.url, blockedSites)) {
+        await redirectTabToFocus(details.tabId, details.url);
+    }
+});
+
+// Periodic sweep: catch already-open tabs that drift into a time block
+// (e.g. a YouTube tab opened at 9:30PM that crosses into the 10PM block window).
+const SWEEP_ALARM_NAME = "sai-focus-time-sweep";
+
+chrome.alarms.create(SWEEP_ALARM_NAME, { periodInMinutes: 1 });
+
+async function sweepOpenTabs() {
+    const { focusModeEnabled = true, blockedSites = [] } = await chrome.storage.local.get([
+        "focusModeEnabled",
+        "blockedSites",
+    ]);
+
+    if (!focusModeEnabled) return;
+
+    const tabs = await chrome.tabs.query({ url: ["http://*/*", "https://*/*"] });
+
+    for (const tab of tabs) {
+        if (!tab.url || tab.id === undefined || tab.id === chrome.tabs.TAB_ID_NONE) continue;
+
+        if (shouldBlockUrl(tab.url, blockedSites)) {
+            try {
+                await redirectTabToFocus(tab.id, tab.url);
+            } catch (e) {
+                console.error("Sai Focus: Failed to redirect tab during sweep:", e);
+            }
+        }
+    }
+}
+
+chrome.alarms.onAlarm.addListener((alarm) => {
+    if (alarm.name === SWEEP_ALARM_NAME) {
+        sweepOpenTabs();
     }
 });

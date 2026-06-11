@@ -270,7 +270,27 @@ document.addEventListener("DOMContentLoaded", async () => {
     const audioPlayBtn = document.getElementById("audio-play-btn");
     const audioPauseBtn = document.getElementById("audio-pause-btn");
     const audioStatus = document.getElementById("audio-status");
+    const audioVolumeSlider = document.getElementById("audio-volume-slider");
+    const audioVolumeValue = document.getElementById("audio-volume-value");
     let isAudioPlaying = false;
+
+    // Default volume to 20% on page load.
+    const DEFAULT_VOLUME_PERCENT = 5;
+
+    const applyVolume = (percent) => {
+        const clamped = Math.min(100, Math.max(0, Number(percent) || 0));
+        mantramAudio.volume = clamped / 100;
+        if (audioVolumeSlider) audioVolumeSlider.value = String(clamped);
+        if (audioVolumeValue) audioVolumeValue.textContent = `${Math.round(clamped)}%`;
+    };
+
+    applyVolume(DEFAULT_VOLUME_PERCENT);
+
+    if (audioVolumeSlider) {
+        audioVolumeSlider.addEventListener("input", (e) => {
+            applyVolume(e.target.value);
+        });
+    }
 
     const setAudioUiState = (isPlaying) => {
         isAudioPlaying = isPlaying;
