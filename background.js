@@ -321,12 +321,12 @@ const TIME_BASED_BLOCKS = [
     {
         site: "news.google.com",
         blockStart: "10:00", // 10:00 AM
-        blockEnd: "19:00", // 7:00 PM
+        blockEnd: "09:00", // 9:00 AM
     },
     {
-        site: "youtube.com",
+        site: "youtube.com", //
         blockStart: "22:00", // 10:00 PM
-        blockEnd: "06:00", // 6:00 AM
+        blockEnd: "05:00", // 5:00 AM
     },
 ];
 
