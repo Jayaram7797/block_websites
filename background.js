@@ -325,10 +325,34 @@ const TIME_BASED_BLOCKS = [
     },
     {
         site: "youtube.com", //
-        blockStart: "22:00", // 10:00 PM
-        blockEnd: "05:00", // 5:00 AM
+        blockStart: "05:00", // 10:00 PM
+        blockEnd: "12:00", // 5:00 AM
     },
 ];
+
+// YouTube is not blocked outright during its time window. Instead, a video keeps
+// playing when its title or channel name contains one of these keywords; every
+// other video is stopped and redirected. Matching is case-insensitive substring.
+const YOUTUBE_ALLOW_KEYWORDS = [
+    "health",
+    "spiritual", // also covers "spirituality"
+    "devotion", // also covers "devotional"
+    "gayatri mantra",
+    "sai",
+    "sai baba",
+    "sathya sai",
+    "manthena",
+    "karunamayi",
+    "aravind balasubramanya",
+    "vitamin",
+    "constipation",
+    "fasting",
+    "fruit",
+];
+
+// Hosts where YouTube playback is gated by youtube-guard.js instead of the time
+// block. Other YouTube properties (music.youtube.com, etc.) stay fully blocked.
+const YOUTUBE_GUARDED_HOSTS = ["youtube.com", "www.youtube.com", "m.youtube.com"];
 
 // Additional URL pattern checks to catch unknown/new adult-content domains.
 const ADULT_KEYWORD_PATTERNS = [
@@ -440,10 +464,22 @@ function matchesAdultKeywords(hostname, pathname, search) {
     return ADULT_KEYWORD_PATTERNS.some((pattern) => pattern.test(content));
 }
 
-function isWithinTimeBlock(hostname, pathname, search) {
+function isWindowActive(blockStart, blockEnd) {
     const now = new Date();
     const currentTime = now.getHours() + now.getMinutes() / 60;
 
+    const [startHour, startMinute] = blockStart.split(":").map(Number);
+    const [endHour, endMinute] = blockEnd.split(":").map(Number);
+    const startTime = startHour + startMinute / 60;
+    const endTime = endHour + endMinute / 60;
+
+    if (startTime < endTime) {
+        return currentTime >= startTime && currentTime < endTime;
+    }
+    return currentTime >= startTime || currentTime < endTime;
+}
+
+function isWithinTimeBlock(hostname, pathname, search) {
     return TIME_BASED_BLOCKS.some(({ site, blockStart, blockEnd }) => {
         const cleanSite = normalizeSiteEntry(site);
         if (!cleanSite) return false;
@@ -453,17 +489,25 @@ function isWithinTimeBlock(hostname, pathname, search) {
 
         if (!matchesSite) return false;
 
-        const [startHour, startMinute] = blockStart.split(":").map(Number);
-        const [endHour, endMinute] = blockEnd.split(":").map(Number);
-        const startTime = startHour + startMinute / 60;
-        const endTime = endHour + endMinute / 60;
+        // youtube-guard.js decides these pages so allowlisted videos keep playing
+        // and search/channel browsing stays reachable during the window.
+        if (cleanSite === "youtube.com" && YOUTUBE_GUARDED_HOSTS.includes(hostname)) return false;
 
-        if (startTime < endTime) {
-            return currentTime >= startTime && currentTime < endTime;
-        } else {
-            return currentTime >= startTime || currentTime < endTime;
-        }
+        return isWindowActive(blockStart, blockEnd);
     });
+}
+
+function isYouTubeTimeBlockActive() {
+    return TIME_BASED_BLOCKS.some(
+        ({ site, blockStart, blockEnd }) =>
+            normalizeSiteEntry(site) === "youtube.com" && isWindowActive(blockStart, blockEnd),
+    );
+}
+
+function isAllowedYouTubeContent(title, channel) {
+    const haystack = `${title || ""} ${channel || ""}`.toLowerCase();
+    if (!haystack.trim()) return false;
+    return YOUTUBE_ALLOW_KEYWORDS.some((keyword) => haystack.includes(keyword));
 }
 
 // Check and reset daily stats if the day has changed
@@ -547,6 +591,32 @@ chrome.webNavigation.onCommitted.addListener(async (details) => {
     if (shouldBlockUrl(details.url, blockedSites)) {
         await redirectTabToFocus(details.tabId, details.url);
     }
+});
+
+// youtube-guard.js reports the title/channel of whatever video is on screen and
+// asks whether it may keep playing. Replying { block: true } tells the content
+// script to pause playback; the redirect follows from here.
+async function handleYouTubeVideoCheck(message, sender) {
+    const { focusModeEnabled = true } = await chrome.storage.local.get("focusModeEnabled");
+    if (!focusModeEnabled) return { block: false };
+
+    if (!isYouTubeTimeBlockActive()) return { block: false };
+    if (isAllowedYouTubeContent(message.title, message.channel)) return { block: false };
+
+    const tabId = sender.tab?.id;
+    if (tabId !== undefined && tabId !== chrome.tabs.TAB_ID_NONE) {
+        redirectTabToFocus(tabId, message.url || sender.tab?.url || "https://www.youtube.com/").catch((e) =>
+            console.error("Sai Focus: Failed to redirect blocked YouTube video:", e),
+        );
+    }
+    return { block: true };
+}
+
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+    if (message?.type !== "CHECK_YOUTUBE_VIDEO") return;
+
+    handleYouTubeVideoCheck(message, sender).then(sendResponse);
+    return true; // keep the channel open for the async reply
 });
 
 // Periodic sweep: catch already-open tabs that drift into a time block
