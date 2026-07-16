@@ -10,7 +10,7 @@ const DEFAULT_BLOCKED_SITES = [
     "instagram.com",
     "facebook.com",
     "twitter.com",
-    "x.com",
+    // "x.com",
     "tiktok.com",
 ];
 
@@ -320,13 +320,18 @@ const HARD_BLOCKED_ADULT_SITES = [
 const TIME_BASED_BLOCKS = [
     {
         site: "news.google.com",
-        blockStart: "10:00", // 10:00 AM
-        blockEnd: "09:00", // 9:00 AM
+        blockStart: "12:00", // 10:00 AM
+        blockEnd: "20:00", // 9:00 AM
+    },
+    {
+        site: "x.com",
+        blockStart: "12:00", // 10:00 AM
+        blockEnd: "21:00", // 9:00 AM
     },
     {
         site: "youtube.com", //
-        blockStart: "05:00", // 10:00 PM
-        blockEnd: "12:00", // 5:00 AM
+        blockStart: "22:00", // 10:00 PM
+        blockEnd: "06:00", // 6:00 AM
     },
 ];
 
