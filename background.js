@@ -353,6 +353,8 @@ const YOUTUBE_ALLOW_KEYWORDS = [
     "constipation",
     "fasting",
     "fruit",
+    "neelkanth",
+    "swami",
 ];
 
 // Hosts where YouTube playback is gated by youtube-guard.js instead of the time
