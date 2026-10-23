@@ -323,11 +323,11 @@ const TIME_BASED_BLOCKS = [
         blockStart: "12:00", // 10:00 AM
         blockEnd: "20:00", // 9:00 AM
     },
-    {
-        site: "x.com",
-        blockStart: "12:00", // 10:00 AM
-        blockEnd: "21:00", // 9:00 AM
-    },
+    // {
+    //     site: "x.com",
+    //     blockStart: "10:00", // 10:00 AM
+    //     blockEnd: "19:00", // 7:00 PM
+    // },
     {
         site: "youtube.com", //
         blockStart: "22:00", // 10:00 PM
